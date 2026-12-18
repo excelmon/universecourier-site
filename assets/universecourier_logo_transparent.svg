@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="256"
+   height="256"
+   viewBox="0 0 67.733332 67.733333"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <filter
+       style="color-interpolation-filters:sRGB"
+       id="filter5"
+       x="-0.082229918"
+       y="-129.85432"
+       width="1.1644598"
+       height="260.70864">
+      <feGaussianBlur
+         stdDeviation="1.4632813"
+         id="feGaussianBlur5" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB"
+       id="filter6"
+       x="-0.46056121"
+       y="-0.46056121"
+       width="1.9211224"
+       height="1.9211224">
+      <feGaussianBlur
+         stdDeviation="2.0955"
+         id="feGaussianBlur6" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB"
+       id="filter7"
+       x="-0.46056121"
+       y="-0.46056121"
+       width="1.9211224"
+       height="1.9211224">
+      <feGaussianBlur
+         stdDeviation="2.0955"
+         id="feGaussianBlur7" />
+    </filter>
+  </defs>
+  <g
+     id="layer1"
+     style="opacity:1">
+    <circle
+       style="fill:#d3d0ca;fill-opacity:1;stroke:#978f82;stroke-width:0.665;stroke-dasharray:none;stroke-opacity:1"
+       id="circle3"
+       cy="11.187089"
+       cx="33.717533"
+       r="5.8208332" />
+    <circle
+       style="mix-blend-mode:normal;fill:#ffb83d;fill-opacity:1;stroke:#ffb83d;stroke-width:0.665;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter6)"
+       id="circle3-8"
+       cy="30.41634"
+       cx="53.03463"
+       r="5.8208332" />
+    <circle
+       style="fill:#d3d0ca;fill-opacity:1;stroke:#978f82;stroke-width:0.665;stroke-dasharray:none;stroke-opacity:1"
+       id="circle3-89"
+       cy="55.30674"
+       cx="49.283413"
+       r="5.8208332" />
+    <circle
+       style="fill:#d3d0ca;fill-opacity:1;stroke:#978f82;stroke-width:0.665;stroke-dasharray:none;stroke-opacity:1"
+       id="circle3-4"
+       cy="55.38636"
+       cx="19.075542"
+       r="5.8208332" />
+    <circle
+       style="fill:#ffb83d;fill-opacity:1;stroke:#ffb83d;stroke-width:0.665;stroke-dasharray:none;stroke-opacity:1"
+       id="circle3-3"
+       cy="30.497015"
+       cx="14.538006"
+       r="5.8208332" />
+    <path
+       style="fill:#ffb83d;fill-opacity:1;stroke:#ffb83d;stroke-width:2.21149;stroke-dasharray:none;stroke-opacity:1"
+       d="m 12.555792,30.282512 42.71919,-0.03556"
+       id="path4" />
+    <path
+       style="mix-blend-mode:normal;fill:#ffb83d;fill-opacity:1;stroke:#ffb83d;stroke-width:2.21149;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter5)"
+       d="m 13.499428,30.212374 42.71919,-0.03556"
+       id="path5" />
+    <circle
+       style="fill:#ffb83d;fill-opacity:1;stroke:#ffb83d;stroke-width:0.665;stroke-dasharray:none;stroke-opacity:1"
+       id="circle5"
+       cy="30.471569"
+       cx="53.181473"
+       r="5.8208332" />
+    <circle
+       style="mix-blend-mode:normal;fill:#ffb83d;fill-opacity:1;stroke:#ffb83d;stroke-width:0.665;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter7)"
+       id="circle6"
+       cy="30.474775"
+       cx="14.592094"
+       r="5.8208332" />
+  </g>
+</svg>
