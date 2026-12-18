@@ -216,13 +216,297 @@
       <p><a class="more-link" href="https://my.universecourier.com/Account/Register">Start your free trial &rarr;</a></p>
     </section>
     <section class="card">
+      <h2>Listening for your signal</h2>
+      <p>A true random number generator listens to radioactive decay to record numbers. When your numbers come up, the numbers just before them choose your message.</p>
+<!-- ===== Universe Courier flow animation (RNG -> engine -> destinations) ===== -->
+<style>
+  .uc-flow { position: relative; width: 100%; margin: 6px 0 10px; }
+  .uc-flow svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .uc-flow .t { font: 600 10.5px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .12em; fill: var(--text-muted); text-transform: uppercase; }
+  .uc-flow .lbl { font: 600 10px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .1em; fill: var(--text-muted); text-transform: uppercase; }
+  .uc-flow .num { font: 500 14px "JetBrains Mono", ui-monospace, monospace; fill: var(--text-secondary); transition: fill .35s ease; }
+  .uc-flow .lit .num.new { fill: var(--accent); font-weight: 600; }
+  .uc-flow .nums { transition: transform .7s cubic-bezier(.3,.7,.2,1); }
+  .uc-flow .dname { font: 600 13px Inter, system-ui, sans-serif; fill: var(--text-primary); }
+  .uc-flow .dsub { font: 400 11px Inter, system-ui, sans-serif; fill: var(--text-muted); }
+  .uc-flow .box { fill: var(--surface-1); stroke: var(--border); stroke-width: 1.25; transition: stroke .4s ease, fill .4s ease; }
+  .uc-flow .halo { fill: none; stroke: var(--accent); stroke-width: 6; opacity: 0; transition: opacity .4s ease; }
+  .uc-flow .lit .box { stroke: var(--accent); fill: color-mix(in srgb, var(--accent-soft) 45%, var(--surface-1)); }
+  .uc-flow .lit .halo { opacity: .16; }
+  .uc-flow .wire { fill: none; stroke: color-mix(in srgb, var(--text-muted) 60%, transparent); stroke-width: 1.4; stroke-dasharray: 1.5 5; stroke-linecap: round; }
+  .uc-flow .dot { fill: var(--accent); }
+  .uc-flow .dotglow { fill: var(--accent); opacity: .22; }
+  .uc-flow .flyer { opacity: 0; }
+  .uc-flow .ico { fill: none; stroke: var(--text-primary); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .uc-flow .wave { fill: none; stroke: var(--text-muted); stroke-width: 1.4; stroke-linejoin: round; }
+  .uc-flow .spike { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; opacity: 0; transition: opacity .35s ease; }
+  .uc-flow .lit .spike { opacity: 1; }
+  .uc-flow .thresh { stroke: color-mix(in srgb, var(--accent) 55%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
+  .uc-flow .eng-back { fill: color-mix(in srgb, var(--accent-soft) 70%, transparent); stroke: color-mix(in srgb, var(--accent) 22%, transparent); stroke-width: 1; transition: fill .4s ease; }
+  .uc-flow .eng { fill: var(--surface-1); stroke: color-mix(in srgb, var(--accent) 50%, var(--border)); stroke-width: 1.6; transition: stroke .3s ease; }
+  .uc-flow .engG.lit .eng { stroke: var(--accent); }
+  .uc-flow .eng-back.lit { fill: color-mix(in srgb, var(--accent-soft) 95%, var(--accent)); }
+  .uc-flow .ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; }
+</style>
+
+<div class="uc-flow" id="ucFlow" data-logo="/assets/universecourier_logo_transparent.svg"
+     role="img"
+     aria-label="Animated diagram: a hardware random number generator feeds the Universe Courier engine, which sends each message by text, email, your dashboard, or ntfy push."></div>
+
+<script>
+(() => {
+  const el = document.getElementById("ucFlow");
+  if (!el) return;
+
+  // ---- Pacing (milliseconds). Raise PERIOD to slow the whole loop; the phases below scale with it. ----
+  const PERIOD = 3200;
+  const k = PERIOD / 3200;
+  const T = {
+    srcOff: 1300 * k,            // source card glow ends
+    dot1: [150 * k, 1150 * k],   // dot: source -> engine
+    pulse: 1150 * k,             // engine pulse starts when the dot arrives
+    engOff: 1850 * k,            // engine border glow ends
+    ringGap: 180 * k, ringDur: 950 * k,
+    dot2: [1250 * k, 2250 * k],  // dots: engine -> destinations
+    destOff: 2950 * k            // destination borders fade back
+  };
+
+  const NS = "http://www.w3.org/2000/svg";
+  const uid = "uf" + Math.random().toString(36).slice(2, 7);
+  const logo = el.dataset.logo || "/assets/universecourier_logo_transparent.svg";
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const DESTS = [
+    { name: "SMS", sub: "US & Canada", icon: "sms" },
+    { name: "Email", icon: "mail" },
+    { name: "Dashboard", icon: "dash" },
+    { name: "Push", sub: "via ntfy", icon: "bell" }
+  ];
+  const ICONS = {
+    sms:  '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.4"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.8 6.6 8.2 6.4 8.2-6.4"/>',
+    dash: '<rect x="3" y="3" width="8" height="10" rx="1.6"/><rect x="13" y="3" width="8" height="6" rx="1.6"/><rect x="13" y="11" width="8" height="10" rx="1.6"/><rect x="3" y="15" width="8" height="6" rx="1.6"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2.2H4.4z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>'
+  };
+
+  // ---- Two layouts: wide (left to right) and narrow (top to bottom, for phones). ----
+  function layout(vertical) {
+    if (!vertical) {
+      const eng = { cx: 366, cy: 160, h: 56 };
+      const src = [{ x: 8, y: 58, w: 184, h: 90, kind: "rng" }, { x: 8, y: 172, w: 184, h: 90, kind: "wave" }];
+      src.forEach(s => { const py = s.y + s.h / 2, sx = s.x + s.w, ex = eng.cx - eng.h;
+        s.d = `M${sx},${py} C${sx + 62},${py} ${ex - 60},${eng.cy} ${ex},${eng.cy}`; });
+      const dst = [57, 126, 195, 264].map((yc, i) => {
+        const D = DESTS[i], x = 580, sx = eng.cx + eng.h;
+        return { ...D, x, y: yc - 23, s: 46, lx: 638, anchor: "start",
+          nameY: yc + (D.sub ? -2 : 5), subY: yc + 14,
+          d: `M${sx},${eng.cy} C${sx + 78},${eng.cy} ${x - 75},${yc} ${x},${yc}` };
+      });
+      const titles = [
+        { x: 100, y: 20, a: "middle", lines: ["Universe randomness"] },
+        { x: 366, y: 20, a: "middle", lines: ["Universe Courier engine"] },
+        { x: 640, y: 20, a: "middle", lines: ["Destinations"] }
+      ];
+      return { W: 760, H: 300, eng, src, dst, titles, nums: 4, sp: 41 };
+    }
+    const eng = { cx: 180, cy: 236, h: 56 };
+    const src = [{ x: 14, y: 34, w: 158, h: 90, kind: "rng" }, { x: 188, y: 34, w: 158, h: 90, kind: "wave" }];
+    src.forEach(s => { const px = s.x + s.w / 2, py = s.y + s.h, ey = eng.cy - eng.h;
+      s.d = `M${px},${py} C${px},${py + 42} ${eng.cx},${ey - 42} ${eng.cx},${ey}`; });
+    const dst = [54, 138, 222, 306].map((c, i) => {
+      const D = DESTS[i], y = 384, sy = eng.cy + eng.h;
+      return { ...D, x: c - 23, y, s: 46, lx: c, anchor: "middle", nameY: y + 66, subY: y + 80,
+        d: `M${eng.cx},${sy} C${eng.cx},${sy + 46} ${c},${y - 46} ${c},${y}` };
+    });
+    const titles = [
+      { x: 180, y: 20, a: "middle", lines: ["Universe randomness"] },
+      { x: 106, y: 226, a: "end", lines: ["Universe", "Courier", "engine"] },
+      { x: 180, y: 514, a: "middle", lines: ["Destinations"] }
+    ];
+    return { W: 360, H: 524, eng, src, dst, titles, nums: 3, sp: 46 };
+  }
+
+  // Diamond with rounded corners.
+  function diamond(cx, cy, h, r) {
+    const V = [[cx, cy - h], [cx + h, cy], [cx, cy + h], [cx - h, cy]];
+    const t = r / Math.hypot(h, h);
+    const pt = (a, b) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    let d = "";
+    V.forEach((v, i) => {
+      const p = V[(i + 3) % 4], n = V[(i + 1) % 4], A = pt(v, p), B = pt(v, n);
+      d += `${i ? "L" : "M"}${A[0].toFixed(2)},${A[1].toFixed(2)} Q${v[0]},${v[1]} ${B[0].toFixed(2)},${B[1].toFixed(2)} `;
+    });
+    return d + "Z";
+  }
+
+  const rnd = () => 1 + Math.floor(Math.random() * 128);
+  let L, R, vertical = null, stream = [];
+
+  function build(v) {
+    vertical = v;
+    L = layout(v);
+    const e = L.eng;
+    let s = `<svg viewBox="0 0 ${L.W} ${L.H}" xmlns="${NS}" aria-hidden="true" focusable="false">`;
+    L.titles.forEach(t => t.lines.forEach((ln, i) =>
+      s += `<text class="t" x="${t.x}" y="${t.y + i * 14}" text-anchor="${t.a}">${ln}</text>`));
+    L.src.forEach(o => s += `<path class="wire" d="${o.d}"/>`);
+    L.dst.forEach(o => s += `<path class="wire" d="${o.d}"/>`);
+    s += `<path class="eng-back" d="${diamond(e.cx, e.cy, e.h + 16, 22)}"/>`;
+    s += `<path class="ring" d="${diamond(e.cx, e.cy, e.h, 16)}"/><path class="ring" d="${diamond(e.cx, e.cy, e.h, 16)}"/>`;
+    s += `<g class="engG"><path class="eng" d="${diamond(e.cx, e.cy, e.h, 16)}"/>` +
+         `<image href="${logo}" x="${e.cx - 26}" y="${e.cy - 26}" width="52" height="52"/></g>`;
+    L.src.forEach((o, i) => {
+      s += `<g class="node src">` +
+           `<rect class="halo" x="${o.x - 3}" y="${o.y - 3}" width="${o.w + 6}" height="${o.h + 6}" rx="13"/>` +
+           `<rect class="box" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="11"/>` +
+           `<text class="lbl" x="${o.x + 16}" y="${o.y + 24}">${o.kind === "rng" ? "Hardware RNG" : "Random signal"}</text>`;
+      if (o.kind === "rng") {
+        s += `<clipPath id="${uid}c${i}"><rect x="${o.x + 8}" y="${o.y + 32}" width="${o.w - 16}" height="${o.h - 34}"/></clipPath>` +
+             `<g clip-path="url(#${uid}c${i})"><g class="nums"></g></g>`;
+      } else {
+        s += `<line class="thresh" x1="${o.x + 16}" x2="${o.x + o.w - 16}" y1="${o.y + 46}" y2="${o.y + 46}"/>` +
+             `<polyline class="wave"/><polyline class="spike"/>`;
+      }
+      s += `</g>`;
+    });
+    L.dst.forEach(o => {
+      s += `<g class="node dst">` +
+           `<rect class="halo" x="${o.x - 3}" y="${o.y - 3}" width="${o.s + 6}" height="${o.s + 6}" rx="13"/>` +
+           `<rect class="box" x="${o.x}" y="${o.y}" width="${o.s}" height="${o.s}" rx="11"/>` +
+           `<g class="ico" transform="translate(${o.x + (o.s - 24) / 2},${o.y + (o.s - 24) / 2})">${ICONS[o.icon]}</g>` +
+           `<text class="dname" x="${o.lx}" y="${o.nameY}" text-anchor="${o.anchor}">${o.name}</text>` +
+           (o.sub ? `<text class="dsub" x="${o.lx}" y="${o.subY}" text-anchor="${o.anchor}">${o.sub}</text>` : "") +
+           `</g>`;
+    });
+    const flyer = `<g class="flyer"><circle class="dotglow" r="9"/><circle class="dot" r="4.5"/></g>`;
+    s += flyer.repeat(L.src.length + L.dst.length) + `</svg>`;
+    el.innerHTML = s;
+
+    const svg = el.querySelector("svg");
+    const wires = [...svg.querySelectorAll(".wire")];
+    const flyers = [...svg.querySelectorAll(".flyer")];
+    const nodes = [...svg.querySelectorAll(".node")];
+    R = {
+      srcG: nodes.slice(0, 2), dstG: nodes.slice(2),
+      srcP: wires.slice(0, 2), dstP: wires.slice(2),
+      srcF: flyers.slice(0, 2), dstF: flyers.slice(2),
+      engG: svg.querySelector(".engG"), back: svg.querySelector(".eng-back"),
+      rings: [...svg.querySelectorAll(".ring")],
+      nums: svg.querySelector(".nums"),
+      wave: svg.querySelector(".wave"), spike: svg.querySelector(".spike")
+    };
+    R.srcLen = R.srcP.map(p => p.getTotalLength());
+    R.dstLen = R.dstP.map(p => p.getTotalLength());
+    if (!stream.length) stream = Array.from({ length: 6 }, rnd);
+    drawNums(false);
+    drawWave();
+  }
+
+  function drawNums(animate) {
+    const o = L.src[0], g = R.nums;
+    g.innerHTML = stream.slice(0, L.nums + 1).map((n, i) =>
+      `<text class="num${i === 0 && animate ? " new" : ""}" x="${o.x + (o.w - L.nums * L.sp) / 2 + L.sp / 2 + i * L.sp}" y="${o.y + 68}" text-anchor="middle">${n}</text>`).join("");
+    if (!animate) return;
+    g.style.transition = "none";
+    g.style.transform = `translateX(-${L.sp}px)`;
+    g.getBoundingClientRect(); // apply the start position before animating
+    g.style.transition = "";
+    g.style.transform = "translateX(0)";
+  }
+
+  function drawWave() {
+    const o = L.src[1], N = 26, x0 = o.x + 16, x1 = o.x + o.w - 16, base = o.y + 66, kx = Math.round(N * 0.7);
+    let y = 0; const P = [];
+    for (let i = 0; i < N; i++) {
+      y = y * 0.35 + (Math.random() - 0.5) * 15;
+      P.push([x0 + (x1 - x0) * i / (N - 1), base + y]);
+    }
+    P[kx][1] = o.y + 36;
+    const str = a => a.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    R.wave.setAttribute("points", str(P));
+    R.spike.setAttribute("points", str(P.slice(kx - 1, kx + 2)));
+  }
+
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const prog = (p, [a, b]) => (p < a || p > b) ? null : (p - a) / (b - a);
+
+  function fly(f, path, len, q) {
+    if (q === null) { f.style.opacity = 0; return; }
+    const pt = path.getPointAtLength(len * easeInOut(q));
+    f.setAttribute("transform", `translate(${pt.x.toFixed(2)},${pt.y.toFixed(2)})`);
+    f.style.opacity = Math.min(1, q / 0.08, (1 - q) / 0.08);
+  }
+
+  function scaleAbout(node, s) {
+    const { cx, cy } = L.eng;
+    node.setAttribute("transform", `translate(${cx},${cy}) scale(${s.toFixed(4)}) translate(${-cx},${-cy})`);
+  }
+
+  let raf = 0, t0 = 0, cyc = -1, active = 0;
+
+  function frame(now) {
+    if (!t0) t0 = now;
+    const el2 = now - t0, n = Math.floor(el2 / PERIOD), p = el2 % PERIOD;
+    if (n !== cyc) {
+      cyc = n; active = n % 2;
+      if (active === 0) { stream.unshift(rnd()); stream.length = 7; drawNums(true); }
+      else drawWave();
+    }
+    // Source card glows while its dot leaves.
+    R.srcG.forEach((g, i) => g.classList.toggle("lit", i === active && p < T.srcOff));
+    R.srcF.forEach((f, i) => fly(f, R.srcP[i], R.srcLen[i], i === active ? prog(p, T.dot1) : null));
+    // Engine pulse when the dot arrives.
+    const ep = p - T.pulse;
+    const on = ep >= 0 && p < T.engOff;
+    R.engG.classList.toggle("lit", on);
+    R.back.classList.toggle("lit", on);
+    scaleAbout(R.engG, ep >= 0 && ep < 340 * (PERIOD / 3200) ? 1 + 0.05 * Math.sin(Math.PI * ep / (340 * PERIOD / 3200)) : 1);
+    R.rings.forEach((r, i) => {
+      const q = (p - T.pulse - i * T.ringGap) / T.ringDur;
+      if (q < 0 || q > 1) { r.style.opacity = 0; return; }
+      scaleAbout(r, 1 + 0.6 * easeOut(q));
+      r.style.opacity = (0.6 * (1 - q)).toFixed(3);
+    });
+    // Dots out to every destination, borders light on arrival.
+    const q2 = prog(p, T.dot2);
+    R.dstF.forEach((f, i) => fly(f, R.dstP[i], R.dstLen[i], q2));
+    R.dstG.forEach(g => g.classList.toggle("lit", p >= T.dot2[1] && p < T.destOff));
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() { if (reduce || raf) return; t0 = 0; cyc = -1; raf = requestAnimationFrame(frame); }
+  function stop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    if (!R) return;
+    [...R.srcG, ...R.dstG, R.engG, R.back].forEach(g => g.classList.remove("lit"));
+    [...R.srcF, ...R.dstF, ...R.rings].forEach(f => f.style.opacity = 0);
+  }
+
+  const wantVertical = () => el.clientWidth < 560;
+  build(wantVertical());
+  let visible = false;
+  if ("ResizeObserver" in window) new ResizeObserver(() => {
+    const v = wantVertical();
+    if (v !== vertical) { const was = !!raf; stop(); build(v); if (was) start(); }
+  }).observe(el);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(el);
+  } else start();
+})();
+</script>
+<!-- ===== end Universe Courier flow animation ===== -->
+    </section>
+    <section class="card">
       <h2>How it works</h2>
       <p>Universe Courier is a small experiment in chance and meaning. Nobody picks the messages. The timing and the choice both come from radioactive decay, which is about as random as nature gets.</p>
       <ol>
         <li><strong>Listen.</strong> A true random number generator produces a steady stream of numbers from 1 to 128.</li>
         <li><strong>Wait for a sign.</strong> Every member is given two key pairs of their own, chosen at random and never shared with anyone else. When one of your pairs appears back to back in the stream (for example <span class="mono">3</span> then <span class="mono">10</span>, or <span class="mono">43</span> then <span class="mono">2</span>), a message is on its way to you.</li>
         <li><strong>Choose.</strong> The three numbers just before that pair pick the message: a tarot card, an I Ching hexagram, a piece of guidance, a question to sit with, an affirmation, a mystery, a quote, a proverb, or one of your own messages. You decide which kinds you get, and how often, in your settings.</li>
-        <li><strong>Deliver.</strong> The message reaches you however you choose: push notification, email, or <a href="/sms/">text message</a>. Set quiet hours and anything that arrives overnight waits until morning.</li>
+        <li><strong>Deliver.</strong> The message reaches you however you choose: push notification, email, <a href="/sms/">text message</a>, or your dashboard. Set quiet hours and anything that arrives overnight waits until morning.</li>
       </ol>
       <p class="example-note">An example from the stream, newest number first:</p>
       <div class="example-seq mono" aria-label="Newest first: the pair 2 and 43, then the three numbers before it: 41, 53, 87">
