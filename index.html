@@ -179,6 +179,15 @@
   .intro .label { display: block; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
   .intro-hub p { font-size: 14px; }
   .intro-hub p:last-child { margin-bottom: 0; }
+  /* Destinations list in the hub column, matching the How it works diagram (2026-12-20) */
+  .intro-hub .dest-label { display: block; margin: 18px 0 12px; font: 600 10.5px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+  .dests { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .dests li { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .dest-ico { flex: none; width: 42px; height: 42px; display: grid; place-items: center; background: var(--surface-1); border: 1.25px solid var(--border); border-radius: 10px; }
+  .dest-ico svg { width: 22px; height: 22px; fill: none; stroke: var(--text-primary); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dest-name { display: block; font: 600 13px Inter, system-ui, sans-serif; color: var(--text-primary); }
+  .dest-sub { display: block; font: 400 11px Inter, system-ui, sans-serif; color: var(--text-muted); }
+  @media (max-width: 360px) { .dests { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     .intro { grid-template-columns: 1fr; }
     .intro > div { padding: 20px; }
@@ -247,12 +256,19 @@
       <h2 id="introTitle">Ever had a coincidence that felt like it meant something?</h2>
       <p>That&rsquo;s synchronicity. Universe Courier sends members short messages at unpredictable times, about one every day or two. Most will simply be messages. But every so often, one arrives at exactly the right moment and speaks to what&rsquo;s happening in your life. That&rsquo;s the moment we&rsquo;re here for.</p>
       <p class="pitch-tag">Messages from the universe, delivered at random.</p>
-      <p class="intro-foot"><span>14 day free trial, then $6 a month. Cancel anytime.</span><span class="intro-links"><a href="/howitworks/">How it works &rarr;</a><a href="https://my.universecourier.com/Account/Register">Join now &rarr;</a></span></p>
+      <p class="intro-foot"><span>14-day free trial, then $6 a month. Cancel anytime.</span><span class="intro-links"><a href="/howitworks/">How it works &rarr;</a><a href="https://my.universecourier.com/Account/Register">Join now &rarr;</a></span></p>
     </div>
     <div class="intro-hub">
       <span class="label">You&rsquo;re on the Courier Hub</span>
       <p>Every message is chosen and timed by a hardware random number generator, so no one, not even us, decides what you get or when.</p>
       <p>Here you can watch its numbers arrive live, along with totals for every message sent. What each member receives stays private.</p>
+      <span class="dest-label" id="destLabel">Destinations</span>
+      <ul class="dests" aria-labelledby="destLabel">
+        <li><span class="dest-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.4"/></svg></span><span><span class="dest-name">SMS</span><span class="dest-sub">US &amp; Canada</span></span></li>
+        <li><span class="dest-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.8 6.6 8.2 6.4 8.2-6.4"/></svg></span><span><span class="dest-name">Email</span></span></li>
+        <li><span class="dest-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.6"/><rect x="13" y="3" width="8" height="6" rx="1.6"/><rect x="13" y="11" width="8" height="10" rx="1.6"/><rect x="3" y="15" width="8" height="6" rx="1.6"/></svg></span><span><span class="dest-name">Dashboard</span></span></li>
+        <li><span class="dest-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2.2H4.4z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/></svg></span><span><span class="dest-name">Push</span><span class="dest-sub">via ntfy</span></span></li>
+      </ul>
     </div>
   </section>
 
