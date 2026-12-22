@@ -158,6 +158,12 @@
   .msg-label { color: var(--text-muted); font: 11px "JetBrains Mono", monospace; letter-spacing: .05em; text-transform: uppercase; padding-left: 4px; }
   .bubble small { display: block; color: var(--text-muted); font: 11px "JetBrains Mono", monospace; letter-spacing: .05em; margin-bottom: 3px; text-transform: uppercase; }
   .price-line { color: var(--text-primary); margin-bottom: 4px; }
+  .explain .cta { margin: 14px 0 6px; }
+  .explain a.hub-btn { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); border-radius: 10px; padding: 13px 22px; font: 600 16px Inter, system-ui, sans-serif; text-decoration: none; }
+  .explain a.hub-btn:hover { filter: brightness(1.06); }
+  .explain a.hub-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+  .explain .cta-note { font-size: 13px; color: var(--text-muted); margin: 0; }
+  @media (max-width: 480px) { .explain a.hub-btn { display: flex; } }
 </style>
 </head>
 <body>
@@ -206,8 +212,9 @@
   </nav>
   <main class="explain">
     <section class="card">
-      <h2>Ever had a coincidence that felt like it meant something?</h2>
-      <p>That&rsquo;s synchronicity. Universe Courier sends you short messages at unpredictable times, about one every day or two. Nobody picks them, not even us. Most will simply be messages. But every so often, one arrives at exactly the right moment and speaks to what&rsquo;s happening in your life.</p>
+      <h2>Somewhere in the static, two numbers are yours.</h2>
+      <p>Our true random number generator listens to radioactive decay, day and night. When your two numbers come up back to back, a message is on its way to you, about once every day or two. Nobody picks it, not even us.</p>
+      <p>And every so often, one arrives at exactly the right moment and speaks to what&rsquo;s happening in your life. That&rsquo;s synchronicity.</p>
       <p class="example-note">Real texts from Universe Courier:</p>
       <div class="bubbles">
         <div class="msg"><span class="msg-label">Tarot</span><div class="bubble">Universe Courier: Seven of Cups, reversed (Scorpio, decan 3, Venus)</div></div>
@@ -216,11 +223,12 @@
         <div class="msg"><span class="msg-label">Affirmation</span><div class="bubble">Universe Courier: Take the first step.</div></div>
       </div>
       <p class="price-line">14-day free trial, then $6 a month. Cancel anytime.</p>
-      <p><a class="more-link" href="https://my.universecourier.com/Account/Register">Start your free trial &rarr;</a></p>
+      <p class="cta"><a class="hub-btn" href="https://my.universecourier.com/Account/Register">Start your free trial &rarr;</a></p>
+      <p class="cta-note">Card required. Nothing is charged for 14 days.</p>
     </section>
     <section class="card">
       <h2>Listening for your signal</h2>
-      <p>A true random number generator listens to radioactive decay to record numbers. When your numbers come up, the numbers just before them choose your message.</p>
+      <p>Here&rsquo;s our true random number generator at work. When your numbers come up, the numbers just before them choose your message.</p>
 <!-- ===== Universe Courier flow animation (RNG -> engine -> destinations) ===== -->
 <style>
   .uc-flow { position: relative; width: 100%; margin: 6px 0 10px; }
@@ -501,12 +509,14 @@
 })();
 </script>
 <!-- ===== end Universe Courier flow animation ===== -->
+      <p class="cta"><a class="hub-btn" href="https://my.universecourier.com/Account/Register">Start your free trial &rarr;</a></p>
+      <p class="cta-note">Card required. Nothing is charged for 14 days.</p>
     </section>
     <section class="card">
       <h2>How it works</h2>
       <p>Universe Courier is a small experiment in chance and meaning. Nobody picks the messages. The timing and the choice both come from radioactive decay, which is about as random as nature gets.</p>
       <ol>
-        <li><strong>Listen.</strong> A true random number generator produces a steady stream of numbers from 1 to 128.</li>
+        <li><strong>Listen.</strong> Our true random number generator produces a steady stream of numbers from 1 to 128.</li>
         <li><strong>Wait for a sign.</strong> Every member is given two key pairs of their own, chosen at random and never shared with anyone else. When one of your pairs appears back to back in the stream (for example <span class="mono">3</span> then <span class="mono">10</span>, or <span class="mono">43</span> then <span class="mono">2</span>), a message is on its way to you.</li>
         <li><strong>Choose.</strong> The three numbers just before that pair pick the message: a tarot card, an I Ching hexagram, a piece of guidance, a question to sit with, an affirmation, a mystery, a quote, a proverb, or one of your own messages. You decide which kinds you get, and how often, in your settings.</li>
         <li><strong>Deliver.</strong> The message reaches you however you choose: push notification, email, <a href="/sms/">text message</a>, or your dashboard. Set quiet hours and anything that arrives overnight waits until morning.</li>
