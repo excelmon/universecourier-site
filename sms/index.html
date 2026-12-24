@@ -7,11 +7,12 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('set', 'allow_ad_personalization_signals', false);   // no remarketing; must stay above the 'js' line
   gtag('js', new Date());
   gtag('config', 'AW-18651085082');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Text messages — Universe Courier</title>
+<title>Text Messages: Synchronicity by SMS | Universe Courier</title>
 <link rel="icon"
       href="/favicon.ico?v=4"
       type="image/x-icon"
@@ -45,7 +46,7 @@
   .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 40px 0 28px; }
-  h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+  .brand-name { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
   .brand-lockup { display: flex; align-items: center; gap: 13px; min-width: 0; }
   a.brand-lockup { color: inherit; text-decoration: none; border-radius: 10px; }
   a.brand-lockup:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -68,7 +69,7 @@
   .theme-select option { background: var(--surface-1); color: var(--text-primary); }
 
   .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-  h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 20px; margin: 0 0 4px; }
+  h2, .explain h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 20px; margin: 0 0 4px; }
   .sub { color: var(--text-muted); font-size: 13px; margin: 0 0 16px; }
   section { margin-top: 20px; }
 
@@ -145,7 +146,7 @@
   @media (max-width: 480px) { .site-nav .nav-caption { font-size: 10px; } .nav-menu summary { min-width: 142px; } }
 
   .explain { max-width: 760px; }
-  .explain h2 { margin-bottom: 12px; }
+  .explain h1, .explain h2 { margin-bottom: 12px; }
   .explain p { color: var(--text-secondary); }
   .explain ol { padding-left: 24px; color: var(--text-secondary); }
   .explain li { margin: 0 0 12px; }
@@ -197,7 +198,7 @@
     <a class="brand-lockup" href="/" aria-label="Universe Courier home">
       <img class="brand-logo" src="/assets/universecourier_logo.png" alt="" width="72" height="72">
       <div class="brand-copy">
-        <h1>Universe Courier</h1>
+        <p class="brand-name">Universe Courier</p>
         <p class="tagline">Messages from the universe, delivered at random.</p>
       </div>
     </a>
@@ -237,7 +238,7 @@
   </nav>
   <main class="explain">
     <section class="card">
-      <h2>Text messages</h2>
+      <h1>Text messages</h1>
       <p class="updated">Last updated November 29, 2026</p>
       <p>Universe Courier can deliver its messages by text (SMS). Texts are optional: they go only to account holders who separately agree to receive them and confirm their number. This page explains the program. The same terms are in the <a href="/terms/">Terms &amp; Conditions</a> and the <a href="/privacy/">Privacy Policy</a>.</p>
     </section>
