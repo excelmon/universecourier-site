@@ -1,0 +1,61 @@
+/* Universe Courier hexagram board (added 2026-12-28). Used by the live demo on /howitworks/ and by
+   website/hexagram-lab.html; planned for the portal's "Build my hexagram" page.
+   Colors come from themes.css. No inline styles anywhere, so it also works under the portal's CSP. */
+.hx { --coin-yang: #fdfcf8; --coin-yang-ink: #15151a; --coin-yin: #15151a; --coin-yin-ink: #fdfcf8; }
+.hx-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hx-col { min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--bg); }
+.hx-cap { color: var(--text-secondary); font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+.hx .hx-rows { list-style: none; margin: 0; padding: 0; }
+.hx .hx-row { display: grid; grid-template-columns: 14px 106px 1fr; gap: 10px; align-items: center; height: 54px; margin: 0; border-radius: 8px; }
+.hx .hx-second .hx-row { grid-template-columns: 14px 1fr; }
+.hx-pos { color: var(--text-muted); font: 12px "JetBrains Mono", ui-monospace, monospace; }
+.hx-coins { display: flex; gap: 4px; }
+.hx-coin { width: 32px; height: 32px; border-radius: 50%; border: 1px dashed var(--border); display: grid; place-items: center; font: 600 12px "JetBrains Mono", ui-monospace, monospace; }
+.hx-coin.yang { background: var(--coin-yang); color: var(--coin-yang-ink); border: 1.5px solid var(--text-muted); }
+.hx-coin.yin { background: var(--coin-yin); color: var(--coin-yin-ink); border: 1.5px solid var(--text-muted); }
+.hx-coin.next { border: 1.5px dashed var(--accent); }
+.hx-out { min-width: 0; }
+.hx-line { position: relative; display: flex; gap: 18%; height: 12px; }
+.hx-line i { flex: 1; border-radius: 3px; background: var(--text-primary); }
+.hx-line.changing { gap: max(18%, 38px); }
+.hx-line.changing i { background: var(--accent); }
+.hx-line b { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+.hx-note { display: block; margin-top: 5px; color: var(--text-muted); font-size: 12px; line-height: 1.2; white-space: nowrap; }
+.hx-row.changed .hx-note, .hx-note.changing { color: var(--text-primary); }
+.hx-wait { color: var(--text-muted); font-size: 13px; font-style: italic; }
+.hx-result { min-height: 116px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.hx .hx-name { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 19px; line-height: 1.25; margin: 0 0 2px; color: var(--text-primary); }
+.hx .hx-tri { color: var(--text-muted); font-size: 13px; margin: 0 0 6px; }
+.hx .hx-text { color: var(--text-secondary); font-size: 14px; margin: 0; }
+.hx .hx-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 13px; }
+.hx .hx-key li { display: flex; align-items: center; gap: 7px; margin: 0; }
+.hx-key .hx-coin { width: 18px; height: 18px; }
+.hx-key .hx-line { width: 58px; height: 9px; }
+.hx-key .hx-line.changing { gap: 26px; }
+.hx-key .hx-line b { width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; }
+.hx-status { display: flex; align-items: center; gap: 8px; min-height: 22px; margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; }
+.hx-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.hx-status.stale .hx-dot { background: var(--critical); }
+.hx .hx-last { min-height: 20px; margin: 14px 0 0; color: var(--text-muted); font-size: 13px; }
+/* Changing-line texts, and "Look up a hexagram" */
+.hx .hx-lines-head { margin: 14px 0 6px; }
+.hx-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--text-secondary); font-size: 14px; }
+.hx-lines li { margin: 0; padding-left: 12px; border-left: 2px solid var(--accent); }
+.hx-lines strong { display: block; color: var(--text-primary); font-size: 13px; }
+.hx-pick { display: grid; gap: 5px; max-width: 360px; font-size: 14px; font-weight: 500; }
+.hx-pick select { width: 100%; min-height: 44px; border: 1px solid var(--border); background: var(--bg); color: var(--text-primary); border-radius: 9px; padding: 8px 12px; font: 16px Inter, system-ui, sans-serif; }
+.hx-ref { margin-top: 18px; }
+.hx .hx-ref .hx-rows { margin-top: 14px; }
+.hx .hx-ref-row { display: grid; grid-template-columns: 14px 96px 1fr; gap: 14px; align-items: center; margin: 0; padding: 10px 0; border-top: 1px solid var(--border); }
+@media (max-width: 480px) { .hx .hx-ref-row { grid-template-columns: 14px 56px 1fr; gap: 10px; } }
+.hx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 640px) { .hx-cols { grid-template-columns: 1fr; } .hx-col { padding: 14px; } .hx-result { min-height: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hx-coin.arrive { animation: hx-coin .5s ease-out; }
+  .hx-line.arrive { animation: hx-line .5s ease-out; }
+  .hx-coin.next { animation: hx-next 1.8s ease-in-out infinite; }
+  .hx-status:not(.stale) .hx-dot { animation: hx-next 2.4s ease-in-out infinite; }
+}
+@keyframes hx-coin { from { transform: translateY(-8px) rotateY(180deg); opacity: 0; } }
+@keyframes hx-line { from { transform: scaleX(.3); opacity: 0; } }
+@keyframes hx-next { 50% { opacity: .4; } }
