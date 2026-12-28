@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/themes.css?v=6">
+<link rel="stylesheet" href="/assets/hexagram.css?v=3">
 <style>
 
   * { box-sizing: border-box; }
@@ -542,6 +543,12 @@
       </div>
       <p class="example-note">The gold pair (43, then 2) is one member&rsquo;s key pair, so it sends them a message. The three numbers before it (87, 53, 41) decide which one.</p>
     </section>
+    <section class="card" id="live-hexagram">
+      <h2>Watch it build a hexagram</h2>
+      <p>The same stream can cast the I Ching. Each number is one coin toss: odd is heads, even is tails. Three tosses make a line, and six lines, built from the bottom up, make a hexagram. If any lines are changing, they flip to form a second one.</p>
+      <p>This is happening live. At about four numbers a minute, one hexagram takes four or five minutes.</p>
+      <div id="hexDemo"><noscript>The live demo needs JavaScript.</noscript></div>
+    </section>
     <section class="card">
       <h2>Membership</h2>
       <p>Your membership starts with a 14-day free trial. After that, it&rsquo;s $6 a month, plus any sales tax. A card is needed to start the trial, and nothing is charged until it ends. Cancel anytime from your account settings, and you won't be charged again.</p>
@@ -615,6 +622,11 @@
     shareTheme(selected);
   });
 })();
+</script>
+<script src="/assets/hexagram.js?v=4"></script>
+<script>
+  // Live hexagram demo. Uses only numbers no member is using; stops while members build their own.
+  UCHexagram.demo(document.getElementById("hexDemo"), { url: "https://app-universecourier-grf8d6amfnh9exap.centralus-01.azurewebsites.net/api/public/hexagram" });
 </script>
 <script src="/assets/account-menu.js?v=7" defer></script>
 </body>
