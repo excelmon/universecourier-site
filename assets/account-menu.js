@@ -39,6 +39,16 @@
       ".account-panel .account-in { color: var(--accent); font-weight: 600; }\n" +
       ".account-panel form { margin: 0; }\n" +
       ".account-panel.align-left { right: auto; left: 0; }\n" +
+      // Page menu: the one accent item (Join when signed out, Your Dashboard when signed in) and the dashboard button.
+      ".nav-options a.nav-join, .site-nav.signed-in .nav-options a.nav-dash { color: var(--accent); font-weight: 600; }\n" +
+      ".site-nav.signed-in .nav-options a.nav-join { display: none; }\n" +
+      ".nav-side { display: flex; align-items: center; gap: 10px; margin-left: auto; }\n" +
+      ".nav-dash-btn { display: inline-flex; align-items: center; background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent);\n" +
+      "  border-radius: 8px; padding: 7px 13px; font: 600 13px/1.5 Inter, system-ui, sans-serif; text-decoration: none; white-space: nowrap; }\n" +
+      ".nav-dash-btn:hover { filter: brightness(1.06); }\n" +
+      ".nav-dash-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n" +
+      // Phones: the button takes the caption's place, so everything stays on one line.
+      "@media (max-width: 560px) { .site-nav.signed-in .nav-caption { display: none; } .site-nav.signed-in .nav-side { width: 100%; justify-content: space-between; } }\n" +
       "";
     document.head.appendChild(style);
   }
@@ -96,6 +106,35 @@
     return a;
   }
 
+  // Page menu (the dropdown under the header). Signed out, the pages list Join first. Signed in, Your Dashboard
+  // moves to the top and a Your Dashboard button sits beside the dropdown. The portal's copy of this menu is
+  // Pages/Shared/_SiteMenu.cshtml: keep the two lists the same.
+  var siteNav = document.querySelector(".site-nav");
+  var navMenu = siteNav && siteNav.querySelector(".nav-menu");
+  function renderNav(signedIn) {
+    if (!navMenu) return;
+    siteNav.classList.toggle("signed-in", signedIn);
+    var button = siteNav.querySelector(".nav-dash-btn");
+    if (!signedIn) { if (button) button.remove(); return; }
+    var options = navMenu.querySelector(".nav-options");
+    var dash = options && options.querySelector(".nav-dash");
+    if (dash) options.insertBefore(dash, options.firstChild);
+    if (!button) {
+      var side = el("div", "nav-side");
+      navMenu.parentNode.insertBefore(side, navMenu);
+      button = el("a", "nav-dash-btn", "Your Dashboard");
+      button.href = PORTAL + "/dashboard";
+      side.appendChild(button);
+      side.appendChild(navMenu);
+    }
+  }
+  if (navMenu) {
+    document.addEventListener("click", function (e) { if (navMenu.open && !navMenu.contains(e.target)) navMenu.open = false; });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && navMenu.open) { navMenu.open = false; navMenu.querySelector("summary").focus(); }
+    });
+  }
+
   function render(session) {
     // Let the page know too (the Courier Hub shows a "Go to your dashboard" button when you're signed in).
     window.ucSession = session;
@@ -103,6 +142,7 @@
     panel.replaceChildren();
     var signedIn = !!(session && session.signedIn);
     button.classList.toggle("signed-in", signedIn);
+    renderNav(signedIn);
     button.setAttribute("aria-label", signedIn ? "Account: signed in as " + session.email : "Account: not signed in");
     button.title = signedIn ? session.email : "Account";
     var name = signedIn && session.name ? String(session.name).trim() : "";
