@@ -169,6 +169,28 @@
   .bubble-pic { display: block; width: 190px; max-width: 60%; height: auto; border: 1px solid var(--border); border-radius: 14px; }
   .msg-label { color: var(--text-muted); font: 11px "JetBrains Mono", monospace; letter-spacing: .05em; text-transform: uppercase; padding-left: 4px; }
   .bubble small { display: block; color: var(--text-muted); font: 11px "JetBrains Mono", monospace; letter-spacing: .05em; margin-bottom: 3px; text-transform: uppercase; }
+  /* Daily tarot reflection example: one frame, three cards side by side (a row each on phones), a note underneath */
+  .tarot-example { margin: 18px 0; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+  .tarot-example .msg-label { display: block; padding-left: 0; }
+  .tarot-question { display: block; margin-top: 6px; color: var(--accent); font: 600 19px/1.35 Fraunces, Georgia, serif; }
+  .explain .tarot-cards { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .explain .tarot-cards li { margin: 0; min-width: 0; }
+  .tarot-cards h3 { margin: 0 0 10px; text-align: center; color: var(--text-primary); font: 600 16px/1.25 Fraunces, Georgia, serif; }
+  .tarot-cards img { display: block; width: 100%; max-width: 180px; height: auto; margin: 0 auto 12px; border: 1px solid var(--border); border-radius: 10px; }
+  .tarot-cards img.reversed { transform: rotate(180deg); }
+  .tarot-cards p { margin: 0; font-size: 14px; }
+  .explain .tarot-cards .tarot-name { color: var(--text-primary); font: 600 17px/1.25 Fraunces, Georgia, serif; }
+  .explain .tarot-cards .tarot-way { margin: 2px 0 8px; color: var(--text-muted); font-size: 12px; }
+  .tarot-note { margin-top: 18px; padding: 2px 0 2px 14px; border-left: 3px solid var(--accent); }
+  .tarot-note p { margin: 4px 0 0; font-size: 14px; }
+  .example-seq .bucketed { border-style: dashed; color: var(--text-muted); }
+  @media (max-width: 600px) {
+    .tarot-example { padding: 14px; }
+    .explain .tarot-cards { grid-template-columns: minmax(0, 1fr); }
+    .tarot-cards li { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 0 14px; }
+    .tarot-cards h3 { grid-column: 1 / -1; text-align: left; margin-bottom: 8px; }
+    .tarot-cards img { margin: 0; }
+  }
   .price-line { color: var(--text-primary); margin-bottom: 4px; }
   .explain .cta { margin: 14px 0 6px; }
   .explain a.hub-btn { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); border-radius: 10px; padding: 13px 22px; font: 600 16px Inter, system-ui, sans-serif; text-decoration: none; }
@@ -551,8 +573,57 @@
       <p>What you see here is live, and a hexagram takes four or five minutes. <strong>Members always go first.</strong> If this demo stops partway through, a member has just started their own reading, privately, from their dashboard. No two readings ever share a number, so members&rsquo; readings, I Ching and tarot alike, are done one at a time, in the order they were requested. Once they&rsquo;ve all finished, the demo starts a new one.</p>
       <div id="hexDemo"><noscript>The live demo needs JavaScript.</noscript></div>
       <p><strong>Members can build up to two hexagrams a day.</strong> Each one is a full reading: their own question, the meaning of each changing line, a lookup for all 64 hexagrams, and a place for notes.</p>
-      <p><strong>Members can draw tarot cards from the same stream, too.</strong> That&rsquo;s up to three cards a day: three single cards, or one three-card spread with ten to choose from. One number picks the card, and the next one turns it upright or reversed.</p>
-      <p><a class="more-link" href="https://my.universecourier.com/Account/Register">Get your own readings &rarr;</a></p>
+      <p><a class="more-link" href="https://my.universecourier.com/Account/Register">Build your own &rarr;</a></p>
+    </section>
+    <section class="card" id="daily-tarot">
+      <h2>Daily tarot reflection</h2>
+      <p>The same stream can draw tarot cards. One number from 1 to 78 picks the card, and the next one turns it: odd is upright, even is reversed. Anything above 78 isn&rsquo;t a card, so it goes in the bucket and the next number tries again.</p>
+      <p><strong>Members get three cards a day.</strong> Draw up to three single cards, or one three-card spread. There are ten spreads to choose from, such as The Journey (Past, Present, Future) and The Decision (Option A, Option B, Advice).</p>
+      <figure class="tarot-example" aria-labelledby="tarotExample">
+        <figcaption>
+          <span class="msg-label" id="tarotExample">Example reading &middot; The Crossroads</span>
+          <span class="tarot-question">&ldquo;What should I know about starting something new?&rdquo;</span>
+        </figcaption>
+        <ol class="tarot-cards">
+          <li>
+            <h3>Situation</h3>
+            <img src="/assets/tarot/24-two-of-wands.jpg" width="400" height="686" loading="lazy" alt="The Two of Wands tarot card">
+            <div>
+              <p class="tarot-name">Two of Wands</p>
+              <p class="tarot-way"><span class="mono">24</span>, then <span class="mono">91</span>: upright</p>
+              <p>The world is in your hands and a plan is taking shape. Decide whether to stay with what you know or reach further.</p>
+            </div>
+          </li>
+          <li>
+            <h3>Obstacle</h3>
+            <img class="reversed" src="/assets/tarot/75-page-of-pentacles.jpg" width="400" height="686" loading="lazy" alt="The Page of Pentacles tarot card, upside down">
+            <div>
+              <p class="tarot-name">Page of Pentacles</p>
+              <p class="tarot-way"><span class="mono">75</span>, then <span class="mono">38</span>: reversed</p>
+              <p>Good intentions that keep getting put off. Make the goal smaller and start today.</p>
+            </div>
+          </li>
+          <li>
+            <h3>Advice</h3>
+            <img src="/assets/tarot/09-strength.jpg" width="400" height="686" loading="lazy" alt="The Strength tarot card">
+            <div>
+              <p class="tarot-name">Strength</p>
+              <p class="tarot-way"><span class="mono">9</span>, then <span class="mono">7</span>: upright</p>
+              <p>Quiet courage. Patience and kindness will do more here than force, especially with your own strong feelings.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="tarot-note">
+          <span class="msg-label">Your note, added a week later</span>
+          <p>I made the goal smaller, like the Page said. Twenty minutes a day, and I&rsquo;ve kept it up all week.</p>
+        </div>
+      </figure>
+      <p class="example-note">The numbers behind this example, in the order they arrived. The highlighted ones picked a card, and 102 went in the bucket:</p>
+      <div class="example-seq mono" aria-label="In order: 24, 91, 102, 75, 38, 9, 7">
+        <span class="key">24</span><span>91</span><span class="bucketed">102</span><span class="key">75</span><span>38</span><span class="key">9</span><span>7</span>
+      </div>
+      <p><strong>Every reading is saved for you,</strong> with your question, your cards and what each one means. Come back to reflect on it whenever you like, and add or change your notes anytime. Your questions and notes are private.</p>
+      <p><a class="more-link" href="https://my.universecourier.com/Account/Register">Draw your own cards &rarr;</a></p>
     </section>
     <section class="card">
       <h2>Membership</h2>
