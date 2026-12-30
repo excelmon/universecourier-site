@@ -341,7 +341,7 @@
       }
       if (!j.newestAt) setStatus("Waiting for the first number.");
       else if (Date.now() - new Date(j.newestAt).getTime() > 15 * 60000) setStatus("No new numbers for a while. The generator may be offline.", true);
-      else if (j.state === "waiting") setStatus((last ? "Last run at " + when(last.at) + ". " : "") + "Waiting while members build their personal hexagrams.");
+      else if (j.state === "waiting") setStatus((last ? "Last run at " + when(last.at) + ". " : "") + "Waiting while members do their own readings.");
       else if (j.state === "resting") setStatus("Live · a new hexagram starts in " + j.startsIn + " more number" + (j.startsIn === 1 ? "" : "s"));
       else setStatus("Live · building line " + (Math.floor(j.values.length / 3) + 1) + " of 6");
     }
