@@ -56,6 +56,7 @@
   .status { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; }
   .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 var(--ok); animation: pulse 2.4s infinite; }
   .dot.stale { background: var(--critical); animation: none; }
+  .dot.waiting { background: var(--text-muted); }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
   .live-badge { display: none; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--ok); border: 1px solid var(--ok); border-radius: 999px; padding: 1px 7px; }
   .live .live-badge { display: inline-block; }
@@ -210,6 +211,33 @@
     .intro > div { padding: 20px; }
     .intro-hub { border-left: 0; border-top: 1px solid var(--border); }
   }
+
+  /* The Courier Hub panel: every live number in one frame, with the LIVE light in its header (2026-12-31) */
+  .hub { border: 1px solid var(--border); border-radius: 16px; background: color-mix(in srgb, var(--surface-1) 45%, transparent); }
+  .hub-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; padding: 18px 28px; }
+  .hub-head h2 { font-size: 24px; line-height: 1.2; margin: 0; }
+  .hub-head .status { min-height: 22px; }
+  .hub-error { padding: 0 28px 18px; font-size: 14px; }
+  .hub-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .7s ease-out, opacity .5s ease-out .15s; }
+  .hub-inner { min-width: 0; min-height: 0; overflow: hidden; padding: 0 28px; }
+  .hub.open .hub-body { grid-template-rows: 1fr; opacity: 1; }
+  .hub.settled .hub-inner { overflow: visible; }  /* once open, let chart tooltips and glows reach past the edge */
+  .hub-inner > section:first-child { margin-top: 2px; }
+  .hub-inner > section:last-child { margin-bottom: 28px; }
+  .hub .hero > *, .hub .charts > * { min-width: 0; }
+  .hub .stat[hidden] { display: none; }
+  @media (max-width: 720px) {
+    .hub-head { padding: 14px 14px; }
+    .hub-error { padding: 0 14px 14px; }
+    .hub-inner { padding: 0 8px; }
+    .hub-inner > section { margin-top: 10px; }
+    .hub-inner > section:last-child { margin-bottom: 8px; }
+    .hub .hero, .hub .charts { gap: 10px; }
+    .hub .card { padding: 16px 14px; }
+    .hub .stats { gap: 8px; }
+    .hub .stats .stat { padding: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hub-body { transition: none; } }
 </style>
 </head>
 <body>
@@ -222,10 +250,7 @@
         <p class="tagline">Messages from the universe, delivered at random.</p>
       </div>
     </a>
-    <div class="status" id="status">
-      <span class="dot" id="dot"></span>
-      <span class="live-badge">LIVE</span>
-      <span id="updated">Loading…</span>
+    <div class="header-tools">
       <select class="theme-select" id="themeSelect" aria-label="Color theme">
         <option value="paper">Paper</option>
         <option value="dark">Dark (original)</option>
@@ -261,8 +286,6 @@
     </details>
   </nav>
 
-  <div id="error" class="card error" hidden></div>
-
   <div id="hubSignedIn" class="card hub-signed" hidden>
     <span class="who">Signed in as <strong id="hubEmail"></strong>. Your messages are on your own dashboard.</span>
   </div>
@@ -290,57 +313,75 @@
     </div>
   </section>
 
-  <section class="hero">
-    <div class="card latest">
-      <span class="label">Latest number</span>
-      <span class="big mono" id="latestValue">–</span>
-      <span class="when" id="latestWhen"></span>
-    </div>
-    <div class="card stats">
-      <div class="stat"><div class="v mono" id="s24">–</div><div class="k">Numbers in the last 24 hours</div><div class="n" id="s24n"></div></div>
-      <div class="stat"><div class="v mono" id="sTotal">–</div><div class="k">Numbers since the start</div><div class="n" id="sTotaln"></div></div>
-      <div class="stat"><div class="v mono" id="sMsgs">–</div><div class="k">Messages delivered</div><div class="n" id="sMsgsn"></div></div>
-      <div class="stat"><div class="v mono" id="sSince">–</div><div class="k">Since a message last went out</div><div class="n" id="sSincen"></div></div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>The stream</h2>
-    <p class="sub">The most recent numbers, newest first. Every member has their own key pairs; when one of them comes up, the three numbers just before it pick that member&rsquo;s message.</p>
-    <div class="stream mono" id="stream"></div>
-    <div class="legend">
-      <span><i style="border:2px solid var(--series-1)"></i>Newest</span>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Messages dispatched</h2>
-    <p class="sub">Across everyone who receives messages. What each person gets stays private; these are totals only.</p>
-    <div class="dispatch">
-      <div class="dispatch-stats">
-        <div class="stat"><span class="k">Last 24 hours</span><span class="v mono" id="m24">–</span></div>
-        <div class="stat"><span class="k">Last 7 days</span><span class="v mono" id="m7">–</span></div>
-        <div class="stat"><span class="k">Since the start</span><span class="v mono" id="mAll">–</span></div>
-      </div>
-      <div>
-        <div class="cat-bars" id="catBars"></div>
-        <p class="sub" id="catNote" style="margin:10px 0 0"></p>
+  <!-- The numbers. Closed (only the header row shows) until the data has loaded, then it opens by itself and stays open. -->
+  <section class="hub" id="hub" aria-labelledby="hubTitle" aria-busy="true">
+    <div class="hub-head">
+      <h2 id="hubTitle">Courier Hub</h2>
+      <div class="status" id="status">
+        <span class="dot waiting" id="dot"></span>
+        <span class="live-badge">LIVE</span>
+        <span id="updated">Gathering the latest numbers…</span>
       </div>
     </div>
-  </section>
+    <div id="error" class="error hub-error" role="alert" hidden></div>
+    <div class="hub-body" id="hubBody" inert>
+      <div class="hub-inner">
+      <section class="hero">
+        <div class="card latest">
+          <span class="label">Latest number</span>
+          <span class="big mono" id="latestValue">–</span>
+          <span class="when" id="latestWhen"></span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v mono" id="s24">–</div><div class="k">Numbers in the last 24 hours</div><div class="n" id="s24n"></div></div>
+          <div class="stat"><div class="v mono" id="sTotal">–</div><div class="k">Numbers since the start</div><div class="n" id="sTotaln"></div></div>
+          <div class="stat"><div class="v mono" id="sMsgs">–</div><div class="k">Messages delivered</div><div class="n" id="sMsgsn"></div></div>
+          <div class="stat"><div class="v mono" id="sSince">–</div><div class="k">Since a message last went out</div><div class="n" id="sSincen"></div></div>
+          <div class="stat" id="iChingTile" hidden><div class="v mono" id="sIChing">–</div><div class="k">I Ching readings</div><div class="n">built by members</div></div>
+          <div class="stat" id="tarotTile" hidden><div class="v mono" id="sTarot">–</div><div class="k">Tarot readings</div><div class="n">drawn by members</div></div>
+        </div>
+      </section>
 
-  <section class="charts">
-    <div class="card">
-      <h2>Numbers per hour</h2>
-      <p class="sub">Last 48 hours, Central Time. Each number is one Geiger counter event.</p>
-      <div class="chart" id="hourlyChart"></div>
-      <details><summary>Show as table</summary><div class="tbl-wrap" id="hourlyTable"></div></details>
-    </div>
-    <div class="card">
-      <h2>How evenly values come up</h2>
-      <p class="sub">Count of each value since the start. The dashed line is what a perfectly even spread would give.</p>
-      <div class="chart" id="distChart"></div>
-      <details><summary>Show as table</summary><div class="tbl-wrap" id="distTable"></div></details>
+      <section class="card">
+        <h2>The stream</h2>
+        <p class="sub">The most recent numbers, newest first. Every member has their own key pairs; when one of them comes up, the three numbers just before it pick that member&rsquo;s message.</p>
+        <div class="stream mono" id="stream"></div>
+        <div class="legend">
+          <span><i style="border:2px solid var(--series-1)"></i>Newest</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Messages dispatched</h2>
+        <p class="sub">Across everyone who receives messages. What each person gets stays private; these are totals only.</p>
+        <div class="dispatch">
+          <div class="dispatch-stats">
+            <div class="stat"><span class="k">Last 24 hours</span><span class="v mono" id="m24">–</span></div>
+            <div class="stat"><span class="k">Last 7 days</span><span class="v mono" id="m7">–</span></div>
+            <div class="stat"><span class="k">Since the start</span><span class="v mono" id="mAll">–</span></div>
+          </div>
+          <div>
+            <div class="cat-bars" id="catBars"></div>
+            <p class="sub" id="catNote" style="margin:10px 0 0"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="charts">
+        <div class="card">
+          <h2>Numbers per hour</h2>
+          <p class="sub">Last 48 hours, Central Time. Each number is one Geiger counter event.</p>
+          <div class="chart" id="hourlyChart"></div>
+          <details><summary>Show as table</summary><div class="tbl-wrap" id="hourlyTable"></div></details>
+        </div>
+        <div class="card">
+          <h2>How evenly values come up</h2>
+          <p class="sub">Count of each value since the start. The dashed line is what a perfectly even spread would give.</p>
+          <div class="chart" id="distChart"></div>
+          <details><summary>Show as table</summary><div class="tbl-wrap" id="distTable"></div></details>
+        </div>
+      </section>
+      </div>
     </div>
   </section>
 
@@ -452,6 +493,7 @@
     const quiet = !topAt || (now - new Date(topAt).getTime()) / 60000 > STALE_MINUTES;
     $("status").classList.toggle("live", liveOk && !quiet);
     $("dot").classList.toggle("stale", quiet);
+    $("dot").classList.remove("waiting");
     if (quiet) {
       $("updated").textContent = topAt ? `No new numbers since ${ago(topAt, now)} — the RNG may be offline` : "Waiting for the first number";
     } else if (liveOk) {
@@ -475,6 +517,12 @@
     $("sMsgsn").textContent = "to members";
     $("sSince").textContent = span(lastAt, now);
     $("sSincen").textContent = lastAt ? fmtDate(lastAt) : "none yet";
+
+    // readings members made themselves; hidden while the app doesn't send them (before the 2026-12-31 publish)
+    [["iChingTile", "sIChing", t.iching_readings], ["tarotTile", "sTarot", t.tarot_readings]].forEach(([tile, value, n]) => {
+      $(tile).hidden = n == null;
+      $(value).textContent = fmtInt(n);
+    });
 
     // stream
     const stream = $("stream"); stream.replaceChildren();
@@ -623,7 +671,21 @@
     table($("distTable"), ["Value", "Count"], rows);
   }
 
+  // Open the panel the first time there is something to show. It never closes again; later loads just update it.
+  let opened = false;
+  function openHub() {
+    if (opened) return;
+    opened = true;
+    const hub = $("hub");
+    hub.setAttribute("aria-busy", "false");
+    $("hubBody").inert = false;
+    hub.classList.add("open");
+    setTimeout(() => hub.classList.add("settled"), 800);
+  }
+
+  let retry;
   async function load() {
+    clearTimeout(retry);
     try {
       const r = await fetch(DATA_URL, { cache: "no-cache" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -633,9 +695,14 @@
       renderCategories();
       renderHourly();
       renderDist();
+      openHub();
     } catch (e) {
       $("error").hidden = false;
-      $("error").textContent = `Couldn't load the latest data (${e.message}). Trying again in a minute.`;
+      $("error").textContent = `Couldn't load the latest data (${e.message}). Trying again in ${data ? "a minute" : "a few seconds"}.`;
+      if (!data) {   // nothing on screen yet, so don't leave a visitor waiting a whole minute
+        $("updated").textContent = "Not connected yet";
+        retry = setTimeout(load, 10000);
+      }
     }
   }
 
